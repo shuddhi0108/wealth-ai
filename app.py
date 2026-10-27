@@ -107,32 +107,7 @@ def plan():
         app.logger.exception("Plan generation failed")
         return jsonify({"error": "Unable to build the plan."}), 500
 
-@app.route("/api/plan", methods=["POST"])
-def plan():
-    data = request.get_json(silent=True)
 
-    if not isinstance(data, dict):
-        return jsonify({"error": "A valid JSON request is required."}), 400
-
-    try:
-        risk_profile = resolve_risk_profile(data)
-
-        result = build_plan(
-            mode=data.get("mode", "budget"),
-            goals=data.get("goals", []),
-            monthly_budget=float(data.get("monthly_budget") or 0),
-            current_savings=float(data.get("current_savings") or 0),
-            risk_profile=risk_profile,
-            assets=get_live_assets(),
-        )
-        return jsonify(result)
-
-    except (TypeError, ValueError, KeyError) as error:
-        return jsonify({"error": str(error)}), 400
-
-    except Exception:
-        app.logger.exception("Plan generation failed")
-        return jsonify({"error": "Unable to build the plan."}), 500
 
 
 @app.route("/api/refresh-data", methods=["POST"])
